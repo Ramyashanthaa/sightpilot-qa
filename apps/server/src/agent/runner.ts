@@ -4,7 +4,6 @@ import { getDomHints } from "../browser/domHints";
 import { planNextAction } from "./planner";
 import { executeAction } from "../browser/executor";
 import { reportVisualIssue } from "../qa/reporter";
-import { loginFlow } from "../business/flows";
 import { checkPerformance } from "../performance/checkPerformance";
 import { finalReport } from "../qa/finalReport";
 import { checkAccessibility } from "../qa/checkAccessibility";
@@ -14,46 +13,32 @@ export async function runAgent() {
 
   const { browser, page } = await launchBrowser();
 
-  await page.goto("https://www.saucedemo.com/");
-
-  // Inject intentional visual defect for demo
-  await page.evaluate(() => {
-    const loginButton = document.querySelector("#login-button") as HTMLElement;
-    const username = document.querySelector("#user-name") as HTMLElement;
-
-    if (loginButton) {
-      loginButton.style.position = "absolute";
-      loginButton.style.top = "420px";
-      loginButton.style.left = "250px";
-      loginButton.style.width = "220px";
-      loginButton.style.backgroundColor = "red";
-    }
-
-    if (username) {
-      username.style.width = "120px";
-    }
-  });
+  // Open Folio Books app
+  await page.goto("https://folio-books-a84d4.web.app/");
 
   let previousAction = "none";
   let reportedIssues = new Set<string>();
 
-  let uiStatus = "No issue detected";
-  let accessibilityStatus = "No warning";
   let businessStatus = "Pending";
   let performanceStatus = "Acceptable";
 
   let findings: any[] = [];
 
   for (let step = 1; step <= 5; step++) {
+    console.log("\n==============================");
+    console.log(`STEP ${step}`);
+    console.log("==============================");
+
     const screenshotPath = `screenshots/step${step}.png`;
 
     // Capture screenshot
     await captureScreenshot(page, screenshotPath);
-    console.log("Screenshot saved:", screenshotPath);
+    console.log("📸 Screenshot:", screenshotPath);
 
-    // DOM extraction
+    // Extract DOM hints
     const hints = await getDomHints(page);
-    console.log("DOM hints:", hints);
+    console.log("🧩 DOM hints:", hints);
+
 
     // Accessibility check
     const accessibilityWarnings = checkAccessibility(hints);
@@ -74,28 +59,17 @@ export async function runAgent() {
           console.log(`[${issue.severity}] ${issue.element} → ${issue.issue}`);
         }
       });
-
-      accessibilityStatus = accessibilityWarnings
-        .map(issue => `[${issue.severity}] ${issue.element}: ${issue.issue}`)
-        .join("; ");
     }
 
-    // Ask Gemini for next action
+    // Ask Gemini next action
     const action = await planNextAction(screenshotPath, hints, previousAction);
+    let finalAction = action;
 
-    // Finish if Gemini says done
-    if (action.action === "finish") {
-      console.log("Agent finished");
-      businessStatus = "Passed";
-      break;
-    }
+    const usernameLocator = page.locator('input[placeholder="Enter your username"]');
+    const passwordLocator = page.locator('input[placeholder="Enter your password"]');
 
-    // Read login fields only if they exist
     let usernameValue = "";
     let passwordValue = "";
-
-    const usernameLocator = page.locator('[data-test="username"]');
-    const passwordLocator = page.locator('[data-test="password"]');
 
     if (await usernameLocator.count()) {
       usernameValue = await usernameLocator.inputValue();
@@ -105,40 +79,41 @@ export async function runAgent() {
       passwordValue = await passwordLocator.inputValue();
     }
 
-    let finalAction = action;
-
-    // Force login click when credentials complete
     if (
-      usernameValue === "standard_user" &&
-      passwordValue === "secret_sauce"
+      action.action !== "finish" &&
+      usernameValue === "reader" &&
+      passwordValue === "books2024"
     ) {
       finalAction = {
         ...action,
         action: "click" as const,
-        targetText: "Login",
-        reason: "credentials complete, proceed to login"
+        targetText: "Enter the Library",
+        reason: "credentials complete, proceed to library"
       };
     }
+    console.log("🤖 Planned action:", finalAction);
 
-    console.log("planned action:", finalAction);
+    // Finish if Gemini decides done
+    if (action.action === "finish") {
+      console.log("Agent finished");
+      businessStatus = "Navigation completed";
+      break;
+    }
 
-    // Visual issue reporting
     // Visual issue reporting
     if (
-      finalAction.visualIssue &&
-      finalAction.visualIssue !== "none" &&
-      !reportedIssues.has(finalAction.visualIssue)
+      action.visualIssue &&
+      action.visualIssue !== "none" &&
+      !reportedIssues.has(action.visualIssue)
     ) {
-      reportVisualIssue(finalAction.visualIssue);
-
-      uiStatus = finalAction.visualIssue;
-      reportedIssues.add(finalAction.visualIssue);
+      reportVisualIssue(action.visualIssue);
+      reportedIssues.add(action.visualIssue);
 
       const uiIssue = {
         category: "UI",
         severity: "Major",
-        element: "Login page",
-        issue: finalAction.visualIssue,
+        element: "Folio Books page",
+        issue: action.visualIssue,
         impact: "Visual usability affected",
         recommendation: "Fix layout alignment or overlapping element"
       };
@@ -165,56 +140,26 @@ export async function runAgent() {
 
     const end = Date.now();
 
-    checkPerformance(start, end, finalAction.reason || finalAction.action);
+    checkPerformance(start, end, action.reason || action.action);
 
     if (end - start > 2000) {
       performanceStatus = "Slow response";
     }
 
-    // Business validation
+    // Simple business validation for Folio Books
     const currentUrl = page.url();
 
-    if (
-      finalAction.action === "click" &&
-      finalAction.targetText === "Login"
-    ) {
-      if (!currentUrl.includes(loginFlow.expectedUrlContains)) {
-        businessStatus = "Failed login flow";
-
-        const functionalIssue = {
-          category: "Functionality",
-          severity: "Critical",
-          element: "Login flow",
-          issue: "Inventory page not reached after login",
-          impact: "User cannot complete authentication",
-          recommendation: "Verify login submit action and post-login navigation"
-        };
-
-        const duplicate = findings.some(
-          f =>
-            f.category === functionalIssue.category &&
-            f.issue === functionalIssue.issue
-        );
-
-        if (!duplicate) {
-          findings.push(functionalIssue);
-        }
-
-        console.log("FUNCTIONAL ISSUE:", functionalIssue);
-      } else {
-        businessStatus = "Passed";
-      }
+    if (currentUrl.includes("folio-books")) {
+      businessStatus = "Navigation active";
     }
 
-    // Business text validation
     const pageText = await page.textContent("body");
 
     if (
-      finalAction.action === "click" &&
-      finalAction.targetText === "Login" &&
-      !pageText?.includes(loginFlow.successText)
+      pageText?.includes("Science") ||
+      pageText?.includes("Fiction")
     ) {
-      console.log("BUSINESS FLOW WARNING: expected Products text missing");
+      businessStatus = "Library loaded successfully";
     }
 
     // Save previous action
@@ -223,7 +168,7 @@ export async function runAgent() {
     await page.waitForTimeout(1500);
   }
 
-  // Final summary
+  // Final structured report
   finalReport(
     findings,
     businessStatus,

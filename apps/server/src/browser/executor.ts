@@ -6,7 +6,7 @@ export async function executeAction(page: Page, action: AgentAction) {
     case "click":
       if (action.targetText) {
         try {
-          await page.getByText(action.targetText).click();
+          await page.getByText(action.targetText, { exact: false }).first().click();
         } catch {
           console.log("Click target not found:", action.targetText);
         }
@@ -14,14 +14,20 @@ export async function executeAction(page: Page, action: AgentAction) {
       break;
 
     case "type":
-      if (action.targetText?.includes("User")) {
-        action.targetText = "Username";
-      }
-
-      if (action.targetText === "Username") {
-        await page.locator('[data-test="username"]').fill(action.value);
-      } else if (action.targetText === "Password") {
-        await page.locator('[data-test="password"]').fill(action.value);
+      if (
+        action.targetText?.includes("username") ||
+        action.targetText?.includes("User")
+      ) {
+        await page
+          .locator('input[placeholder="Enter your username"]')
+          .fill(action.value);
+      } else if (
+        action.targetText?.includes("password") ||
+        action.targetText?.includes("Password")
+      ) {
+        await page
+          .locator('input[placeholder="Enter your password"]')
+          .fill(action.value);
       }
       break;
 

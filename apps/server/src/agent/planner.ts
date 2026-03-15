@@ -78,7 +78,8 @@ Rules:
 - If username and password are already filled, do not type again
 - Next action must be click Login even if visualIssue still exists
 - Visual issue reporting must not block workflow progression
-- If login succeeds and inventory page appears → action = finish
+- Expected business goal:
+Navigate bookstore and identify visible books or catalog content.
 
 --------------------------------------------------
 Current page:
