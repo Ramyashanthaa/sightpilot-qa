@@ -3,10 +3,10 @@ export function finalReport(
   business: string,
   performance: string
 ) {
-  console.log("\nFINAL QA REPORT");
+  console.log("\n-- QA report --");
 
   if (findings.length === 0) {
-    console.log("No UI / Accessibility / Functional issues detected");
+    console.log("no issues found");
   } else {
     const uniqueFindings = findings.filter(
       (issue, index, self) =>
@@ -33,8 +33,8 @@ export function finalReport(
         console.log(`Recommendation: ${issue.recommendation}`);
       }
 
-      console.log("---");
     });
+
   }
 
   console.log("Business:", business);

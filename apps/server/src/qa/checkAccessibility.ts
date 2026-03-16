@@ -6,7 +6,6 @@ export function checkAccessibility(domHints: any): QAIssue[] {
   for (const input of domHints.inputs || []) {
     const elementName = input.placeholder || "Unnamed input";
 
-    // Critical issue: no aria and no placeholder
     if (!input.aria && !input.placeholder) {
       warnings.push({
         category: "Accessibility",
@@ -18,7 +17,6 @@ export function checkAccessibility(domHints: any): QAIssue[] {
       });
     }
 
-    // Major issue: placeholder exists but aria missing
     if (!input.aria && input.placeholder) {
       warnings.push({
         category: "Accessibility",

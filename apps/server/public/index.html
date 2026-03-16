@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SightPilot QA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+body {
+  font-family: 'Outfit', sans-serif;
+  background: #0b0f19;
+  color: white;
+  margin: 0;
+  padding: 40px;
+}
+
+.container {
+  max-width: 960px;
+  margin: auto;
+}
+
+h1 {
+  color: #ffb930;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+h2 {
+  margin: 0 0 16px 0;
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+
+.card {
+  background: #151b2d;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+label {
+  font-size: 13px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  border: 1px solid #1f2937;
+  background: #0f1424;
+  color: white;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+button {
+  background: #ffb930;
+  color: black;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+button:hover {
+  background: #ffc94d;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#clearBtn {
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+#clearBtn:hover {
+  background: #374151;
+  color: white;
+}
+
+#status {
+  margin: 12px 0 0 0;
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+/* Summary scoreboard */
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.score-item {
+  background: #151b2d;
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-align: center;
+}
+
+.score-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-label {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.score-good { color: #1affd5; }
+.score-warn { color: #ffb930; }
+.score-bad  { color: #ff4d6a; }
+.score-neutral { color: #93c5fd; }
+
+/* Issue cards */
+.issue-card {
+  background: #0f1424;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border-left: 4px solid #ffb930;
+}
+
+.issue-card.good   { border-left-color: #1affd5; }
+.issue-card.bad    { border-left-color: #ff4d6a; }
+.issue-card.critical { border-left-color: #ff4d6a; }
+.issue-card.major  { border-left-color: #ffb930; }
+.issue-card.minor  { border-left-color: #6b7280; }
+
+.issue-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-critical { background: #ff4d6a22; color: #ff4d6a; }
+.badge-major    { background: #ffb93022; color: #ffb930; }
+.badge-minor    { background: #6b728022; color: #9ca3af; }
+.badge-ui       { background: #818cf822; color: #818cf8; }
+.badge-access   { background: #34d39922; color: #34d399; }
+
+.issue-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.issue-element {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.issue-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.meta-block {
+  background: #151b2d;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.meta-label {
+  font-size: 10px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.meta-value {
+  font-size: 12px;
+  color: #d1d5db;
+}
+
+/* Performance metrics row */
+.perf-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.perf-item {
+  background: #0f1424;
+  border-radius: 8px;
+  padding: 14px;
+  text-align: center;
+}
+
+.perf-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.perf-label {
+  font-size: 11px;
+  color: #6b7280;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
+/* Final report table */
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-table th {
+  text-align: left;
+  padding: 8px 12px;
+  color: #6b7280;
+  font-weight: 600;
+  border-bottom: 1px solid #1f2937;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.report-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #1a2235;
+  color: #d1d5db;
+  vertical-align: top;
+}
+
+.report-table tr:last-child td {
+  border-bottom: none;
+}
+
+pre {
+  white-space: pre-wrap;
+  margin: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SightPilot QA</h1>
+<p class="subtitle">Autonomous AI-powered QA agent</p>
+
+<div class="card">
+  <label>Application URL</label>
+  <input id="url" value="https://folio-books-a84d4.web.app/" />
+
+  <label>Username</label>
+  <input id="username" value="reader" />
+
+  <label>Password</label>
+  <input id="password" type="password" value="books2024" />
+
+  <label>Number of Steps</label>
+  <input id="steps" value="5" />
+
+  <div class="btn-row">
+    <button id="runBtn" onclick="startExecution()">Start Execution</button>
+    <button id="clearBtn" onclick="clearResults()">Clear Results</button>
+  </div>
+
+  <p id="status"></p>
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+function clearResults() {
+  document.getElementById("results").innerHTML = "";
+  document.getElementById("status").innerText = "";
+}
+
+async function startExecution() {
+  const button = document.getElementById("runBtn");
+  button.disabled = true;
+  button.innerText = "Running...";
+
+  // Clear previous results at the start of each execution
+  clearResults();
+
+  const payload = {
+    url: document.getElementById("url").value,
+    username: document.getElementById("username").value,
+    password: document.getElementById("password").value,
+    steps: Number(document.getElementById("steps").value)
+  };
+
+  document.getElementById("status").innerText = "Execution in progress...";
+
+  try {
+    const response = await fetch("/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const report = await response.json();
+
+    document.getElementById("status").innerText = "Execution completed ✅";
+    renderReport(report);
+
+  } catch (error) {
+    document.getElementById("status").innerText = "Execution failed ❌";
+  }
+
+  button.disabled = false;
+  button.innerText = "Start Execution";
+}
+
+function severityClass(sev) {
+  if (!sev) return "";
+  const s = sev.toLowerCase();
+  if (s === "critical") return "critical";
+  if (s === "major") return "major";
+  return "minor";
+}
+
+function badgeClass(sev) {
+  if (!sev) return "badge-minor";
+  const s = sev.toLowerCase();
+  if (s === "critical") return "badge-critical";
+  if (s === "major") return "badge-major";
+  return "badge-minor";
+}
+
+function categoryBadge(cat) {
+  if (!cat) return "";
+  return cat === "UI" ? "badge-ui" : "badge-access";
+}
+
+function issueCard(item, colorClass) {
+  const sev = item.severity || "Major";
+  const cat = item.category || "";
+  const elem = item.element ? `<div class="issue-element">Element: ${item.element}</div>` : "";
+  const metaImpact = item.impact
+    ? `<div class="meta-block"><div class="meta-label">Impact</div><div class="meta-value">${item.impact}</div></div>`
+    : "";
+  const metaRec = item.recommendation
+    ? `<div class="meta-block"><div class="meta-label">Recommendation</div><div class="meta-value">${item.recommendation}</div></div>`
+    : "";
+  const meta = (metaImpact || metaRec)
+    ? `<div class="issue-meta">${metaImpact}${metaRec}</div>`
+    : "";
+
+  return `
+    <div class="issue-card ${colorClass || severityClass(sev)}">
+      <div class="issue-header">
+        <span class="badge ${badgeClass(sev)}">${sev}</span>
+        ${cat ? `<span class="badge ${categoryBadge(cat)}">${cat}</span>` : ""}
+        <span class="issue-title">${item.issue}</span>
+      </div>
+      ${elem}
+      ${meta}
+    </div>`;
+}
+
+function renderReport(report) {
+  const totalIssues = (report.accessibility || []).length + (report.uiDefects || []).length;
+  const criticalCount = [...(report.accessibility || []), ...(report.uiDefects || [])]
+    .filter(i => i.severity === "Critical").length;
+
+  let html = "";
+
+  // Scoreboard
+  html += `<div class="scorecard">
+    <div class="score-item">
+      <div class="score-value ${totalIssues === 0 ? 'score-good' : criticalCount > 0 ? 'score-bad' : 'score-warn'}">${totalIssues}</div>
+      <div class="score-label">Total Issues</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value score-bad">${criticalCount}</div>
+      <div class="score-label">Critical</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value score-neutral">${Math.round(report.performance.averageLatencyMs)} ms</div>
+      <div class="score-label">Avg Latency</div>
+    </div>
+    <div class="score-item">
+      <div class="score-value ${report.businessFlow.success ? 'score-good' : 'score-bad'}">${report.businessFlow.success ? 'PASS' : 'FAIL'}</div>
+      <div class="score-label">Business Flow</div>
+    </div>
+  </div>`;
+
+  // Business Flow
+  html += `<div class="card">
+    <h2>Business Flow</h2>
+    <div class="issue-card ${report.businessFlow.success ? 'good' : 'bad'}">
+      <div class="issue-header">
+        <span class="issue-title">${report.businessFlow.message}</span>
+      </div>
+    </div>
+  </div>`;
+
+  // Performance
+  const metrics = report.performance.metrics || [];
+  const slowCount = metrics.filter(m => m.latencyMs > 2000).length;
+  html += `<div class="card">
+    <h2>Performance</h2>
+    <div class="perf-row">
+      <div class="perf-item">
+        <div class="perf-value">${Math.round(report.performance.averageLatencyMs)} ms</div>
+        <div class="perf-label">Avg Latency</div>
+      </div>
+      <div class="perf-item">
+        <div class="perf-value">${metrics.length}</div>
+        <div class="perf-label">Actions</div>
+      </div>
+      <div class="perf-item">
+        <div class="perf-value" style="color:${slowCount > 0 ? '#ffb930' : '#1affd5'}">${report.performance.rating}</div>
+        <div class="perf-label">Rating</div>
+      </div>
+    </div>
+  </div>`;
+
+  // Accessibility Findings
+  html += `<div class="card"><h2>Accessibility Findings</h2>`;
+  if ((report.accessibility || []).length === 0) {
+    html += `<div class="issue-card good"><div class="issue-title" style="color:#1affd5">No accessibility issues found</div></div>`;
+  } else {
+    report.accessibility.forEach(item => {
+      html += issueCard(item, severityClass(item.severity));
+    });
+  }
+  html += `</div>`;
+
+  // UI Defects
+  html += `<div class="card"><h2>UI Defects</h2>`;
+  if ((report.uiDefects || []).length === 0) {
+    html += `<div class="issue-card good"><div class="issue-title" style="color:#1affd5">No UI defects found</div></div>`;
+  } else {
+    report.uiDefects.forEach(item => {
+      html += issueCard(item, "bad");
+    });
+  }
+  html += `</div>`;
+
+  // Final QA Report — consolidated table
+  const allIssues = [...(report.accessibility || []), ...(report.uiDefects || [])];
+  html += `<div class="card"><h2>Final QA Report</h2>`;
+  if (allIssues.length === 0) {
+    html += `<div class="issue-card good"><div class="issue-title" style="color:#1affd5">No issues detected — all checks passed</div></div>`;
+  } else {
+    html += `<table class="report-table">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Category</th>
+          <th>Element</th>
+          <th>Issue</th>
+          <th>Impact</th>
+          <th>Recommendation</th>
+        </tr>
+      </thead>
+      <tbody>`;
+    allIssues.forEach(item => {
+      html += `<tr>
+        <td><span class="badge ${badgeClass(item.severity)}">${item.severity || "—"}</span></td>
+        <td><span class="badge ${categoryBadge(item.category)}">${item.category || "—"}</span></td>
+        <td>${item.element || "—"}</td>
+        <td>${item.issue || "—"}</td>
+        <td>${item.impact || "—"}</td>
+        <td>${item.recommendation || "—"}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  html += `</div>`;
+
+  document.getElementById("results").innerHTML = html;
+}
+</script>
+
+</body>
+</html>

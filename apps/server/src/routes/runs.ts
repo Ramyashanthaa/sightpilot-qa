@@ -1,22 +1,30 @@
-import { Router } from "express";
+import express from "express";
 import { runAgent } from "../agent/runner";
 
-const router = Router();
+const router = express.Router();
 
-router.post("/", async (_req, res) => {
-  console.log("POST /runs hit");
-
+router.post("/", async (req, res) => {
   try {
-    await runAgent();
+    const {
+      url,
+      username = "reader",
+      password = "books2024",
+      steps = 5
+    } = req.body;
 
-    res.json({
-      message: "Run completed"
+    const result = await runAgent({
+      url,
+      username,
+      password,
+      steps
     });
-  } catch (error) {
-    console.error("runAgent failed:", error);
 
+    res.json(result);
+
+  } catch (error: any) {
+    console.error(error);
     res.status(500).json({
-      message: "Run failed"
+      message: error.message || "Execution failed"
     });
   }
 });

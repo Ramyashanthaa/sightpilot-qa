@@ -1,8 +1,9 @@
 import { chromium } from "playwright";
 
 export async function launchBrowser() {
-  const browser = await chromium.launch({ headless: false });
-  const page = await browser.newPage();
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
 
   return { browser, page };
 }

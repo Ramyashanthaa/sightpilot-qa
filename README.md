@@ -71,18 +71,45 @@ Example:
 
 # Architecture
 
-SightPilotQA follows an Observe → Think → Act → Validate loop.
+SightPilotQA follows an Observe → Think → Act → Validate loop powered by Gemini multimodal reasoning.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      SightPilot QA                          │
+│                  (Google Cloud Run)                         │
+│                                                             │
+│  ┌──────────┐    ┌──────────────┐    ┌───────────────────┐  │
+│  │ Express  │───▶│  Agent Loop  │───▶│  Final QA Report  │  │
+│  │   API    │    │  (runner.ts) │    │  (JSON + console) │  │
+│  └──────────┘    └──────┬───────┘    └───────────────────┘  │
+│                         │                                   │
+│            ┌────────────┼────────────┐                      │
+│            ▼            ▼            ▼                      │
+│     ┌─────────────┐ ┌────────┐ ┌──────────┐                │
+│     │  Playwright │ │Gemini  │ │ axe-core │                │
+│     │  Browser    │ │2.5Flash│ │   A11y   │                │
+│     │ (screenshot │ │(vision │ │  Engine  │                │
+│     │  + actions) │ │+ plan) │ │          │                │
+│     └─────────────┘ └────────┘ └──────────┘                │
+└─────────────────────────────────────────────────────────────┘
+         │                  │
+         ▼                  ▼
+  Target Web App      Google GenAI SDK
+  (any URL)           → gemini-2.5-flash
+```
 
 ## Flow
 
-1. Playwright opens target web application  
-2. Screenshot captured  
-3. DOM hints extracted  
-4. Gemini analyzes screenshot + DOM  
-5. Gemini decides next action  
-6. Playwright executes action  
-7. Accessibility + business + performance validated  
-8. Final QA report generated  
+1. Playwright opens target web application
+2. Screenshot captured
+3. DOM hints extracted
+4. axe-core runs full accessibility audit
+5. Gemini 2.5 Flash analyzes screenshot + DOM (multimodal)
+6. Gemini decides next action (click / type / scroll / finish)
+7. Playwright executes action
+8. Performance measured per action
+9. Loop repeats for N steps
+10. Deduplicated findings compiled into Final QA Report
 
 ---
 
@@ -91,8 +118,11 @@ SightPilotQA follows an Observe → Think → Act → Validate loop.
 - TypeScript
 - Node.js
 - Playwright
-- Gemini API
+- Gemini 2.5 Flash (Google GenAI SDK)
+- axe-core (accessibility engine)
 - Express
+- Google Cloud Run (hosting)
+- Google Cloud Build (CI/CD deployment)
 
 ---
 
@@ -191,15 +221,58 @@ Current MVP supports:
 
 ## Install dependencies
 
+```
 npm install
+npx playwright install chromium
+```
+
+## Set environment variable
+
+```
+GEMINI_API_KEY=your_key_here
+```
 
 ## Start server
 
+```
 npm run start
+```
 
 ## Trigger run
 
-curl -X POST http://localhost:3000/runs
+```
+curl -X POST http://localhost:3000/runs \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://folio-books-a84d4.web.app/","steps":5}'
+```
+
+---
+
+# Deploy to Google Cloud Run
+
+## Prerequisites
+
+- Google Cloud project with billing enabled
+- Cloud Run API and Cloud Build API enabled
+
+## Build and deploy via Cloud Build
+
+```
+gcloud builds submit --config cloudbuild.yaml \
+  --substitutions _GEMINI_API_KEY=your_key_here
+```
+
+## Or deploy directly
+
+```
+gcloud run deploy sightpilotqa \
+  --source . \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --memory 2Gi \
+  --cpu 2 \
+  --set-env-vars GEMINI_API_KEY=your_key_here
+```
 
 # Demo Focus
 

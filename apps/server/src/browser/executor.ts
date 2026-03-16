@@ -1,41 +1,39 @@
-import { Page } from "playwright";
-import { AgentAction } from "../agent/schemas";
+export async function executeAction(page: any, action: any) {
+  console.log("Executing action:", action);
 
-export async function executeAction(page: Page, action: AgentAction) {
-  switch (action.action) {
-    case "click":
-      if (action.targetText) {
-        try {
-          await page.getByText(action.targetText, { exact: false }).first().click();
-        } catch {
-          console.log("Click target not found:", action.targetText);
+  try {
+    if (action.action === "click") {
+      const locator = page.locator(`button:has-text("${action.targetText}")`).first();
+
+      if (await locator.count()) {
+        const visible = await locator.isVisible();
+
+        if (visible) {
+          await locator.click();
+        } else {
+          console.log(`Skipping hidden click target: ${action.targetText}`);
         }
       }
-      break;
+    }
 
-    case "type":
-      if (
-        action.targetText?.includes("username") ||
-        action.targetText?.includes("User")
-      ) {
-        await page
-          .locator('input[placeholder="Enter your username"]')
-          .fill(action.value);
-      } else if (
-        action.targetText?.includes("password") ||
-        action.targetText?.includes("Password")
-      ) {
-        await page
-          .locator('input[placeholder="Enter your password"]')
-          .fill(action.value);
+    if (action.action === "type") {
+      const locator = page.locator(
+        `input[placeholder="${action.targetText}"]:visible`
+      ).first();
+
+      if (await locator.count()) {
+        await locator.click();
+        await locator.fill(action.value || "");
+      } else {
+        console.log(`Skipping hidden input: ${action.targetText}`);
       }
-      break;
+    }
 
-    case "scroll":
-      await page.mouse.wheel(0, 700);
-      break;
+    if (action.action === "scroll") {
+      await page.mouse.wheel(0, 500);
+    }
 
-    case "finish":
-      return;
+  } catch (error: any) {
+    console.log("action skipped:", error.message);
   }
 }

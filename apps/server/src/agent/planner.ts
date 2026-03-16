@@ -21,7 +21,7 @@ Your responsibilities:
 3. Validate business flow progress
 4. Decide exactly one next UI action
 
---------------------------------------------------
+---
 STEP 1 — Visual QA
 Inspect aggressively for:
 
@@ -39,7 +39,7 @@ Inspect aggressively for:
 If any visible issue exists:
 visualIssue must NOT be "none"
 
---------------------------------------------------
+---
 STEP 2 — Accessibility QA
 Look for:
 
@@ -49,18 +49,20 @@ Look for:
 - weak contrast clues
 - missing input clarity
 
---------------------------------------------------
+---
 STEP 3 — Business goal
-Expected goal:
 
-Login must succeed and reach inventory page.
+Login has already been completed automatically before this loop started.
+DO NOT attempt to fill any login form or click any login button.
+You are already inside the application.
 
-SauceDemo credentials:
+Your goal is to explore the application:
+- Navigate to catalog or book listings
+- Scroll through content
+- Identify what is visible on screen
+- Return "finish" when you have observed the main content
 
-username = standard_user
-password = secret_sauce
-
---------------------------------------------------
+---
 STEP 4 — Action rules
 
 Allowed actions:
@@ -75,20 +77,18 @@ Rules:
 - No markdown
 - No explanation outside JSON
 - Never repeat previous action unless screen clearly still requires it
-- If username and password are already filled, do not type again
-- Next action must be click Login even if visualIssue still exists
+- DO NOT type into or click any login or authentication fields
 - Visual issue reporting must not block workflow progression
-- Expected business goal:
-Navigate bookstore and identify visible books or catalog content.
+- Return "finish" when the main application content is clearly visible and explored
 
---------------------------------------------------
+---
 Current page:
 ${JSON.stringify(domHints)}
 
 Previous action:
 ${previousAction}
 
---------------------------------------------------
+---
 Schema:
 
 {
@@ -99,7 +99,7 @@ Schema:
   "reason": "short reason"
 }
 
---------------------------------------------------
+---
 Examples:
 
 {"visualIssue":"none","action":"click","targetText":"Login","reason":"submit login form"}
